@@ -1,0 +1,111 @@
+# Vulture Ignore List - Intentional Library Functions
+# These are intentionally unused in current MVP but kept for future extensibility
+
+# ============================================================================
+# KIS OpenAPI Library Functions - Comprehensive API Wrapper
+# ============================================================================
+# These functions provide complete KIS OpenAPI coverage even if not used in current MVP
+
+# Specialized Trading Functions
+order_cash  # Low-level order function (replaced by KISAPIClient wrapper)
+order_credit  # Credit/margin trading (future feature)
+order_resv  # Reserved orders (future feature)
+order_resv_rvsecncl  # Reserved order cancellation
+order_rvsecncl  # Order reversal/cancellation
+
+# After-hours/Overtime Trading
+inquire_asking_price_exp_ccn  # Expected execution asking prices
+inquire_daily_overtimeprice  # After-hours price data
+inquire_overtime_asking_price  # Overtime asking prices
+inquire_overtime_price  # Overtime execution prices
+overtime_exp_trans_fluct  # Overtime expected transaction fluctuation
+
+# Credit/Margin Trading
+inquire_credit_psamount  # Credit purchase amount inquiry
+
+# Pension Account Functions
+pension_inquire_deposit  # Pension account deposits
+pension_inquire_present_balance  # Pension balance inquiry
+pension_inquire_psbl_order  # Pension possible order amount
+
+# Program Trading Analysis
+program_trade_by_stock  # Program trading by stock
+program_trade_by_stock_daily  # Daily program trading
+investor_program_trade_today  # Today's program trading
+
+# Market Data Functions
+inquire_daily_trade_volume  # Daily trade volume analysis
+mktfunds  # Market funds data
+pbar_tratio  # Price bar trading ratio
+tradprt_byamt  # Trade participation by amount
+
+# Stock Search/Analysis
+psearch_result  # Price search results
+psearch_title  # Price search titles
+intstock_grouplist  # Interest stock group list
+intstock_multprice  # Interest stock multiple prices
+intstock_stocklist_by_group  # Interest stock list by group
+intgr_margin  # Integrated margin data
+
+# ============================================================================
+# KIS WebSocket Library Functions - Real-time Data Channels
+# ============================================================================
+# WebSocket subscriptions for different data types (only ccnl_krx used in MVP)
+
+# Asking Price (Orderbook) Channels
+asking_price_krx  # KRX asking price
+asking_price_nxt  # Next market asking price
+asking_price_total  # Total market asking price
+
+# Execution (CCNL) Channels
+ccnl_notice  # Execution notice
+ccnl_nxt  # Next market execution
+ccnl_total  # Total market execution
+# ccnl_krx - ACTIVELY USED in market_data_consumer.py
+
+# Expected Execution Channels
+exp_ccnl_krx  # KRX expected execution
+exp_ccnl_nxt  # Next expected execution
+exp_ccnl_total  # Total expected execution
+
+# Index Channels
+index_ccnl  # Index execution
+index_exp_ccnl  # Index expected execution
+index_program_trade  # Index program trade
+
+# Market Status Channels
+market_status_krx  # KRX market status
+market_status_nxt  # Next market status
+market_status_total  # Total market status
+
+# Member Trading Channels
+member_krx  # KRX member trading
+member_nxt  # Next market member trading
+member_total  # Total member trading
+
+# Overtime Channels
+overtime_asking_price_krx  # Overtime asking prices
+overtime_ccnl_krx  # Overtime executions
+overtime_exp_ccnl_krx  # Overtime expected executions
+
+# Program Trading Channels
+program_trade_krx  # KRX program trading
+program_trade_nxt  # Next program trading
+program_trade_total  # Total program trading
+
+# ============================================================================
+# KIS Auth Helper Functions
+# ============================================================================
+clearConsole  # Console utility (used in interactive mode)
+getEnv  # Environment getter (legacy)
+set_order_hash_key  # Hash key setter (used internally)
+getResponse  # Response getter method (internal)
+hashFlag  # Hash flag variable
+amx_retries  # Max retries variable (typo or variant)
+
+# ============================================================================
+# Notes
+# ============================================================================
+# These functions are part of a comprehensive SDK/library wrapper
+# They are not "dead code" - they provide complete API coverage
+# Removing them would require re-implementation if features are needed later

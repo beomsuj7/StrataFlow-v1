@@ -1,0 +1,67 @@
+{
+  "description": "Datafeed for latency detection ML job",
+  "indices": [
+    "kis-trading-logs-*"
+  ],
+  "query": {
+    "bool": {
+      "must": [
+        {
+          "exists": {
+            "field": "duration_ms"
+          }
+        },
+        {
+          "range": {
+            "duration_ms": {
+              "gt": 0
+            }
+          }
+        }
+      ]
+    }
+  },
+  "aggregations": {
+    "buckets": {
+      "date_histogram": {
+        "field": "@timestamp",
+        "fixed_interval": "10m"
+      },
+      "aggregations": {
+        "service.keyword": {
+          "terms": {
+            "field": "service.keyword",
+            "size": 10
+          },
+          "aggregations": {
+            "http_method.keyword": {
+              "terms": {
+                "field": "http_method.keyword",
+                "size": 10
+              },
+              "aggregations": {
+                "@timestamp": {
+                  "max": {
+                    "field": "@timestamp"
+                  }
+                },
+                "duration_ms": {
+                  "avg": {
+                    "field": "duration_ms"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "chunking_config": {
+    "mode": "auto"
+  },
+  "delayed_data_check_config": {
+    "enabled": true,
+    "check_window": "60m"
+  }
+}

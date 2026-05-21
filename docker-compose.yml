@@ -1,0 +1,484 @@
+# ============================================================================
+# KIS Trading Platform - Docker Compose
+# ============================================================================
+# Unified configuration using .env file (SINGLE SOURCE OF TRUTH)
+#
+# Prerequisites:
+#   1. Copy .env.example to .env and configure values
+#   2. Ensure Docker Desktop is running
+#   3. Run: docker compose up -d
+#
+# Core Services (always started):
+#   - db            PostgreSQL 15 + TimescaleDB  (:5432)
+#   - redis         Caching & PubSub             (:6379)
+#   - backend       FastAPI REST API             (:28001)
+#   - crawler       Data collection + Price Sync (:28002)
+#   - trading-bot   Auto trading engine          (:28003)
+#   - frontend      Next.js 14 dashboard         (:30001)
+#   - log-collector Docker error log aggregator
+#
+# Optional Services (--profile monitoring):
+#   - elasticsearch  Search & Logging            (:9200)
+#   - kibana         ES Visualization            (:15601)
+#   - filebeat       Log shipping -> ES           (Linux only)
+#
+# Network: trading_network (bridge)
+# Volumes: postgres_data, redis_data, elasticsearch_data
+# ============================================================================
+
+services:
+  # PostgreSQL with TimescaleDB
+  db:
+    image: timescale/timescaledb:2.25.0-pg15
+    container_name: trading_db
+    command: postgres -c max_connections=100 -c idle_in_transaction_session_timeout=60000 -c max_locks_per_transaction=4096 -c max_pred_locks_per_transaction=4096
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${DB_USER:-trading_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
+      POSTGRES_DB: ${DB_NAME:-trading_db}
+      TZ: Asia/Seoul
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql
+      # schema.sql removed -- Alembic is the sole schema manager
+      # Tables are created by 'alembic upgrade head' in the backend entrypoint
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-trading_user} -d ${DB_NAME:-trading_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - trading_network
+    restart: unless-stopped
+    mem_limit: 2g
+    cpus: 2.0
+
+  # Redis for caching and pub/sub
+  redis:
+    image: redis:7-alpine
+    container_name: trading_redis
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:?REDIS_PASSWORD must be set in .env}
+    volumes:
+      - redis_data:/data
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$REDIS_PASSWORD redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - trading_network
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: 1.0
+
+  # Elasticsearch with 3GB RAM limit (disabled by default -- use --profile monitoring)
+  elasticsearch:
+    profiles: ["monitoring"]
+    build:
+      context: ./infra/elasticsearch
+      dockerfile: Dockerfile
+    image: trading-elasticsearch:8.11.0-nori
+    container_name: trading_elasticsearch
+    env_file:
+      - .env
+    environment:
+      - node.name=es-node-1
+      - cluster.name=trading-cluster
+      - discovery.type=single-node
+      - bootstrap.memory_lock=true
+      - "ES_JAVA_OPTS=-Xms1536m -Xmx1536m"  # 1.5GB heap (50% of 3GB total)
+      - xpack.security.enabled=${ES_SECURITY_ENABLED:-true}
+      - xpack.security.enrollment.enabled=false
+      - xpack.security.transport.ssl.enabled=false
+      - ELASTIC_PASSWORD=${ES_PASSWORD:-changeme}
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    mem_limit: 3g
+    mem_reservation: 2g
+    ports:
+      - "127.0.0.1:${ES_PORT:-9200}:9200"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f -u elastic:${ES_PASSWORD} http://localhost:9200/_cluster/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    networks:
+      - trading_network
+    restart: unless-stopped
+
+  # Kibana for Elasticsearch visualization (disabled by default -- use --profile monitoring)
+  kibana:
+    profiles: ["monitoring"]
+    image: docker.elastic.co/kibana/kibana:8.11.0
+    container_name: trading_kibana
+    env_file:
+      - .env
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+      - ELASTICSEARCH_SERVICEACCOUNTTOKEN=${KIBANA_SERVICE_ACCOUNT_TOKEN:-}
+      - SERVER_NAME=kibana
+      - SERVER_HOST=0.0.0.0
+      - XPACK_SECURITY_ENCRYPTIONKEY=${XPACK_SECURITY_ENCRYPTIONKEY:-}
+      - XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY=${XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY:-}
+      - XPACK_REPORTING_ENCRYPTIONKEY=${XPACK_REPORTING_ENCRYPTIONKEY:-}
+      - XPACK_REPORTING_ROLES_ENABLED=false
+      - XPACK_REPORTING_KIBANASERVER_HOSTNAME=localhost
+      - XPACK_SCREENSHOTTING_BROWSER_CHROMIUM_DISABLESANDBOX=true
+    ports:
+      - "15601:5601"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5601/api/status || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - trading_network
+    restart: unless-stopped
+    mem_limit: 1g
+    cpus: 1.0
+
+  # Filebeat -- ships Docker container logs -> Elasticsearch
+  # NOTE: Linux only (requires /var/lib/docker/containers and docker.sock).
+  #       Start with: docker compose --profile monitoring up -d
+  #       On Windows/macOS Docker Desktop, use Kibana dashboard instead.
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:8.11.0
+    container_name: trading_filebeat
+    profiles:
+      - monitoring
+    user: root
+    command: filebeat -e --strict.perms=false
+    environment:
+      - DOCKER_API_VERSION=1.44
+    volumes:
+      - ./infra/elasticsearch/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
+    networks:
+      - trading_network
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.5
+
+  # ES Init Container — sets up ILM, mappings, ML jobs, Kibana dashboards (runs once then exits)
+  es-init:
+    profiles: ["monitoring"]
+    image: curlimages/curl:8.5.0
+    container_name: trading_es_init
+    env_file:
+      - .env
+    environment:
+      ELASTICSEARCH_HOST: elasticsearch:9200
+      ES_USER: elastic
+      ES_PASSWORD: ${ES_PASSWORD:-changeme}
+      KIBANA_HOST: kibana:5601
+    volumes:
+      - ./infra/elasticsearch:/scripts:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        apk add --no-cache bash jq > /dev/null 2>&1
+        cd /scripts && bash es-init.sh
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    networks:
+      - trading_network
+    restart: "no"
+
+  # APM Server — receives trace data from backend/crawler/tradingbot
+  apm-server:
+    profiles: ["monitoring"]
+    image: docker.elastic.co/apm/apm-server:8.11.0
+    container_name: trading_apm_server
+    environment:
+      - output.elasticsearch.hosts=["http://elasticsearch:9200"]
+      - output.elasticsearch.username=elastic
+      - output.elasticsearch.password=${ES_PASSWORD:-changeme}
+      - apm-server.host=0.0.0.0:8200
+      - apm-server.kibana.enabled=true
+      - apm-server.kibana.host=http://kibana:5601
+    ports:
+      - "127.0.0.1:8200:8200"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    networks:
+      - trading_network
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: 0.5
+
+  # FastAPI Backend
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: trading_backend
+    env_file:
+      - .env
+    environment:
+      # Override specific values for Docker environment
+      DB_HOST: db
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      ES_HOST: ${ES_HOST:-}
+      CRAWLER_API_URL: http://crawler:8002
+      KIS_AUTH_DELAY: "0"  # Backend starts KIS auth first
+      TZ: Asia/Seoul
+      # Telegram notification
+      NOTIFICATION_ENABLED: ${NOTIFICATION_ENABLED:-false}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      # Elastic APM (opt-in with monitoring profile)
+      ELASTIC_APM_ENABLED: ${ELASTIC_APM_ENABLED:-false}
+      ELASTIC_APM_SERVER_URL: http://apm-server:8200
+      ELASTIC_APM_SERVICE_NAME: kis-backend
+    volumes:
+      - ./logs:/app/logs
+      - ./config:/app/config
+    ports:
+      - "${API_PORT:-28001}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      crawler:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    restart: unless-stopped
+    mem_limit: 2g
+    cpus: 2.0
+    networks:
+      - trading_network
+
+  # Crawler API Service -- Price Sync (KIS -> LS -> Naver fallback) + News Collection
+  crawler:
+    build:
+      context: .
+      dockerfile: crawler/Dockerfile
+    container_name: trading_crawler
+    env_file:
+      - .env
+    environment:
+      DB_HOST: db
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      ES_HOST: ${ES_HOST:-}
+      KIS_AUTH_DELAY: "5"  # Crawler waits 5s for Backend to get token first
+      TZ: Asia/Seoul
+    volumes:
+      - ./logs:/app/logs
+      - ./config:/app/config
+    ports:
+      - "${CRAWLER_PORT:-28002}:8002"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8002/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    restart: unless-stopped
+    mem_limit: 2g
+    cpus: 1.0
+    networks:
+      - trading_network
+
+  # Trading Bot (Microservices Architecture -- see docs/ULTIMATE_PROJECT_GOAL.md)
+  trading-bot:
+    build:
+      context: .
+      dockerfile: tradingbot/Dockerfile
+    container_name: trading_bot
+    command: ["python", "tradingbot/main.py", "--auto-start"]
+    env_file:
+      - .env
+    environment:
+      DB_HOST: db
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      KIS_AUTH_DELAY: "10"  # TradingBot waits 10s for others to get token first
+      TZ: Asia/Seoul
+    volumes:
+      - ./logs:/app/logs
+      - ./config:/app/config
+    ports:
+      - "${TRADINGBOT_PORT:-28003}:8001"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8001/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: 1.0
+    networks:
+      - trading_network
+
+  # Next.js Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://${HOST_IP:-localhost}:${API_PORT:-28001}
+        NEXT_PUBLIC_WS_URL: ws://${HOST_IP:-localhost}:${API_PORT:-28001}/api/v1/ws/market-data
+        NEXT_PUBLIC_CRAWLER_URL: http://${HOST_IP:-localhost}:${CRAWLER_PORT:-28002}
+        NEXT_PUBLIC_BOT_URL: http://${HOST_IP:-localhost}:${TRADINGBOT_PORT:-28003}
+        NEXT_PUBLIC_ADMIN_API_KEY: ${ADMIN_API_KEY:-}
+    container_name: trading_frontend
+    env_file:
+      - .env
+    environment:
+      HOSTNAME: 0.0.0.0
+      NEXT_PUBLIC_API_URL: http://${HOST_IP:-localhost}:${API_PORT:-28001}
+      NEXT_PUBLIC_WS_URL: ws://${HOST_IP:-localhost}:${API_PORT:-28001}/api/v1/ws/market-data
+      NEXT_PUBLIC_CRAWLER_URL: http://${HOST_IP:-localhost}:${CRAWLER_PORT:-28002}
+      NEXT_PUBLIC_BOT_URL: http://${HOST_IP:-localhost}:${TRADINGBOT_PORT:-28003}
+      NEXT_PUBLIC_ELASTICSEARCH_URL: http://${HOST_IP:-localhost}:${ES_PORT:-9200}
+      NEXT_PUBLIC_KIBANA_URL: http://${HOST_IP:-localhost}:15601
+      NEXT_PUBLIC_ADMIN_API_KEY: ${ADMIN_API_KEY:-}
+      # Server-side rendering: use internal Docker network hostname
+      INTERNAL_API_URL: http://backend:8000
+    ports:
+      - "${FRONTEND_PORT:-30001}:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:3000/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: 1.0
+    networks:
+      - trading_network
+
+  # Log Collector -- collects error logs from ALL Docker services (always running)
+  log-collector:
+    build:
+      context: .
+      dockerfile: infra/log-collector/Dockerfile
+    container_name: trading_log_collector
+    environment:
+      - TZ=Asia/Seoul
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./logs:/app/logs
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      - db
+      - redis
+      - backend
+      - crawler
+      - trading-bot
+      - frontend
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.5
+    networks:
+      - trading_network
+
+volumes:
+  postgres_data:
+  redis_data:
+  elasticsearch_data:
+
+networks:
+  trading_network:
+    driver: bridge
+
+# 환경설정: 루트 .env 파일이 SINGLE SOURCE OF TRUTH.
+# Production -> .env, Development -> .env.example fallback.
+# Docker Secrets는 사용하지 않습니다.
+#
+# Profiles:
+#   docker compose up -d                          -> Core 서비스 + log-collector
+#   docker compose --profile monitoring up -d     -> + ES/Kibana/Filebeat

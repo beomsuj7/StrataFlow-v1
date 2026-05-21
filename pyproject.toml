@@ -1,0 +1,207 @@
+# ============================================================================
+# KIS Trading Platform - Python Project Configuration
+# ============================================================================
+# Unified configuration for all Python code quality tools
+# This file consolidates settings for black, isort, pylint, mypy, and pytest
+# ============================================================================
+
+[build-system]
+requires = ["setuptools>=65.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kis-trading-platform"
+version = "3.1.0"
+description = "Enterprise-grade algorithmic trading platform"
+requires-python = ">=3.11"
+authors = [
+    {name = "KIS Trading Team"}
+]
+readme = "README.md"
+keywords = ["trading", "algorithmic-trading", "fastapi", "kis-api", "timescaledb"]
+
+# ============================================================================
+# BLACK - Code Formatter
+# ============================================================================
+[tool.black]
+line-length = 120
+target-version = ['py311']
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+  # Exclude common directories
+  \.git
+  | \.mypy_cache
+  | \.pytest_cache
+  | \.venv
+  | venv
+  | env
+  | __pycache__
+  | build
+  | dist
+  | migrations
+)/
+'''
+
+# ============================================================================
+# ISORT - Import Sorting
+# ============================================================================
+[tool.isort]
+profile = "black"
+line_length = 120
+multi_line_output = 3
+include_trailing_comma = true
+force_grid_wrap = 0
+use_parentheses = true
+ensure_newline_before_comments = true
+skip_gitignore = true
+skip_glob = [
+    "**/__pycache__/*",
+    "**/venv/*",
+    "**/.venv/*",
+    "**/migrations/*"
+]
+known_first_party = ["app", "shared"]
+sections = ["FUTURE", "STDLIB", "THIRDPARTY", "FIRSTPARTY", "LOCALFOLDER"]
+
+# ============================================================================
+# PYLINT - Linter
+# ============================================================================
+[tool.pylint.main]
+py-version = "3.11"
+jobs = 0  # Use all CPUs
+persistent = true
+suggestion-mode = true
+
+[tool.pylint.messages_control]
+disable = [
+    "C0111",  # missing-docstring
+    "C0103",  # invalid-name (allow short variable names)
+    "C0114",  # missing-module-docstring
+    "C0115",  # missing-class-docstring
+    "C0116",  # missing-function-docstring
+    "R0903",  # too-few-public-methods (allow data classes)
+    "R0913",  # too-many-arguments (common in constructors)
+    "W0212",  # protected-access (allow for testing)
+    "W0511",  # fixme (allow TODO comments)
+]
+
+[tool.pylint.format]
+max-line-length = 120
+indent-string = "    "
+
+[tool.pylint.design]
+max-attributes = 12
+max-args = 8
+max-locals = 20
+max-branches = 15
+max-statements = 60
+
+# ============================================================================
+# MYPY - Static Type Checker
+# ============================================================================
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true  # Require type annotations on all function definitions
+disallow_any_generics = false
+disallow_subclassing_any = false
+disallow_untyped_calls = false
+disallow_incomplete_defs = false
+check_untyped_defs = true
+disallow_untyped_decorators = false
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+warn_unreachable = true
+strict_equality = true
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = [
+    "anthropic.*",
+    "openai.*",
+    "elasticsearch.*",
+    "redis.*",
+    "sqlalchemy.*",
+    "alembic.*",
+    "httpx.*",
+    "aiohttp.*",
+]
+ignore_missing_imports = true
+
+# ============================================================================
+# PYTEST - Testing Framework
+# ============================================================================
+# NOTE: pytest config is in pytest.ini (canonical). Do NOT duplicate here.
+# pyproject.toml's [tool.pytest.ini_options] is ignored when pytest.ini exists,
+# and causes a "WARNING: ignoring pytest config in pyproject.toml!" message.
+
+# ============================================================================
+# COVERAGE - Code Coverage
+# ============================================================================
+# NOTE: [tool.coverage.run] is intentionally NOT defined here.
+# Coverage source/omit config in pyproject.toml conflicts with pytest's
+# pythonpath resolution (backend/ added to sys.path).
+# Use CLI flags instead: pytest --cov=backend/app --cov=shared --cov-report=term
+# Or: coverage run --rcfile=NUL -m pytest && coverage report
+
+[tool.coverage.report]
+precision = 2
+show_missing = true
+skip_covered = false
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+    "class .*\\bProtocol\\):",
+    "@(abc\\.)?abstractmethod",
+]
+
+[tool.coverage.html]
+directory = "htmlcov"
+
+# ============================================================================
+# RUFF - Fast Python Linter (Alternative to Flake8)
+# ============================================================================
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "C",   # flake8-comprehensions
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+]
+ignore = [
+    "E501",  # line too long (handled by black)
+    "B008",  # do not perform function calls in argument defaults
+    "C901",  # too complex
+]
+exclude = [
+    ".git",
+    "__pycache__",
+    ".venv",
+    "venv",
+    "env",
+    "build",
+    "dist",
+    "migrations",
+]
+
+[tool.ruff.per-file-ignores]
+"__init__.py" = ["F401"]  # Allow unused imports in __init__.py
+
+[tool.ruff.mccabe]
+max-complexity = 15
+
+[tool.vulture]
+exclude = [".venv"]

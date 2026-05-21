@@ -1,0 +1,110 @@
+# Environment variables
+.env
+.env.local
+.env.*.local
+.env.backup*
+backend/.env.test
+
+# Old/backup files
+README_OLD.md
+
+# KIS API Configuration and Tokens
+config/kis_devlp.yaml
+shared/config/kis_devlp.yaml
+config/KIS*
+shared/config/KIS*
+
+# Proprietary API documentation (copyright)
+docs/한국투자증권*
+
+# Logs
+logs/
+
+# Test artifacts
+pytest_*.txt
+.coverage
+htmlcov/
+playwright-report/
+
+# E2E test results
+pw-results*.json
+frontend/pw-results*.json
+frontend/pw-failures.json
+frontend/pw-test-run.json
+frontend/pw-clean*.json
+frontend/test-results/
+frontend/playwright-report/
+frontend/failures.txt
+frontend/fix-*.js
+frontend/parse-*.js
+frontend/parse_results.*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+.hypothesis/
+# Python lib folders only (not frontend lib)
+lib/
+lib64/
+# But allow Next.js lib directory
+!frontend/src/lib/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+.venv/
+ENV/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node modules
+node_modules/
+
+# Docker volumes
+postgres_data/
+
+# Build artifacts
+frontend/dist/
+frontend/build/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Database
+*.db
+*.sqlite
+
+# Antivirus backup files
+*.alyac
+
+# KIS API token files (auto-generated, contain secrets)
+config/KIS2*
+
+# Memory files (copilot)
+/memories/

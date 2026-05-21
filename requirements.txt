@@ -1,0 +1,171 @@
+# ============================================================================
+# KIS Trading Platform - Unified Requirements
+# ============================================================================
+# SINGLE SOURCE OF TRUTH for all Python dependencies
+# All backend services (backend, crawler, tradingbot) use this file
+# 
+# Version: 3.1.0
+# Last Updated: 2026-02-04
+# 
+# Usage:
+#   pip install -r requirements.txt                    # Install all dependencies
+#   pip install -r requirements.txt --upgrade          # Upgrade all packages
+# 
+# Docker Usage:
+#   COPY requirements.txt /app/
+#   RUN pip install --no-cache-dir -r requirements.txt
+#
+# NOTE: Versions are pinned (==) for reproducible builds.
+# To upgrade, run: pip install --upgrade <package> && pip freeze > requirements.lock
+# ============================================================================
+
+# ============================================================================
+# CORE WEB FRAMEWORK & API
+# ============================================================================
+fastapi==0.128.6                    # Modern async web framework
+uvicorn[standard]==0.40.0           # ASGI server with performance extras
+pydantic==2.12.5                    # Data validation and settings
+pydantic-settings==2.12.0           # Settings management from env vars
+python-multipart==0.0.22            # Form data parsing
+Brotli==1.1.0                       # Brotli compression for HTTP responses
+
+# ============================================================================
+# DATABASE & ORM (PostgreSQL + TimescaleDB)
+# ============================================================================
+sqlalchemy==2.0.46                  # ORM and SQL toolkit
+psycopg2-binary==2.9.11             # PostgreSQL adapter (binary for easy install)
+asyncpg==0.31.0                     # Async PostgreSQL driver
+alembic==1.18.3                     # Database migrations
+# sqlalchemy-utils removed -- unused in codebase (was v0.42.1)
+
+# ============================================================================
+# CACHING & MESSAGING (Redis)
+# ============================================================================
+redis==7.1.1                        # Redis client
+hiredis==3.3.0                      # High-performance Redis protocol parser
+# aiocache removed -- unused (was v0.12.3)
+# cachetools removed -- unused (was v7.0.0)
+
+# ============================================================================
+# SECURITY & CRYPTOGRAPHY
+# ============================================================================
+cryptography==46.0.4                # Cryptographic recipes and primitives
+passlib[bcrypt]==1.7.4              # Password hashing with bcrypt support
+python-jose[cryptography]==3.5.0   # JWT token creation and validation
+bcrypt==4.2.1                       # bcrypt hashing (passlib 1.7.4 incompatible with bcrypt>=5)
+pycryptodome==3.23.0                # Low-level cryptographic primitives
+
+# ============================================================================
+# HTTP CLIENTS & WEBSOCKETS
+# ============================================================================
+requests==2.32.5                    # Synchronous HTTP client
+httpx==0.28.1                       # Async HTTP client
+aiohttp==3.13.3                     # Async HTTP client/server
+websockets==16.0                    # WebSocket protocol implementation
+aiosmtplib==3.0.2                   # Async SMTP client for email sending
+
+# ============================================================================
+# LLM / AI INTEGRATION
+# ============================================================================
+openai==2.17.0                      # OpenAI GPT API client
+anthropic==0.78.0                   # Anthropic Claude API client
+google-generativeai>=0.8.0          # Google Gemini API client
+
+# ============================================================================
+# NLP / SENTIMENT ANALYSIS (KcELECTRA)
+# ============================================================================
+# NOTE: torch CPU-only is installed separately in crawler/Dockerfile
+# to avoid downloading 3GB+ CUDA packages
+transformers>=4.30.0                # HuggingFace Transformers (KcELECTRA)
+
+# ============================================================================
+# DATA PROCESSING & NUMERICAL ANALYSIS
+# ============================================================================
+pandas==2.2.3                       # Data manipulation and analysis (2.x required by statsmodels 0.14)
+plotly==6.1.2                       # Interactive plotting (used by crawler for visualizations)
+numpy==2.3.5                        # Numerical computing
+yfinance==0.2.54                    # Yahoo Finance API (KOSPI/KOSDAQ index prices)
+numba==0.63.1                       # JIT compiler for numerical functions
+statsmodels==0.14.4                 # Statistical models (cointegration, ARIMA)
+# ta removed -- unused (was v0.11.0)
+# financepy removed -- unused (was v1.0.1)
+
+# ============================================================================
+# MACHINE LEARNING & PREDICTION
+# ============================================================================
+scikit-learn>=1.4.0                 # ML models (RandomForest, GradientBoosting, IsolationForest)
+scipy>=1.12.0                       # Scientific computing (stats, optimization)
+lightgbm>=4.3.0                     # Gradient boosting (LightGBM ensemble predictor)
+prophet>=1.1.5                      # Facebook time-series forecasting (Prophet)
+
+# ============================================================================
+# ELASTICSEARCH & SEARCH
+# ============================================================================
+# CRITICAL: Version MUST match Elasticsearch server (8.11.0)
+# Client v9.x uses incompatible API headers -> BadRequestError(400)
+elasticsearch==8.19.3               # Elasticsearch client (API v8 compatible)
+elastic-apm==6.22.0                 # Elastic APM agent for distributed tracing
+
+# ============================================================================
+# LOGGING & MONITORING
+# ============================================================================
+structlog==25.5.0                   # Structured logging for production (project standard)
+psutil==7.2.2                       # System and process utilities
+# py-cpuinfo removed -- unused (was v9.0.0)
+prometheus-client==0.24.1           # Prometheus metrics exporter
+# sentry-sdk removed -- unused (was v2.52.0)
+
+# ============================================================================
+# CONFIGURATION & ENVIRONMENT
+# ============================================================================
+PyYAML==6.0.3                       # YAML parsing
+
+# ============================================================================
+# TASK SCHEDULING
+# ============================================================================
+apscheduler==3.11.2                 # Advanced task scheduler (project standard)
+python-dateutil==2.9.0.post0        # Date/time utilities
+
+# ============================================================================
+# WEB SCRAPING (Crawler Service)
+# ============================================================================
+beautifulsoup4==4.14.3              # HTML/XML parsing
+# lxml removed -- unused (was v6.0.2)
+feedparser>=6.0.10                  # RSS/Atom feed parser (no freeze available)
+playwright>=1.42.0                  # Modern headless browser (project standard)
+
+# ============================================================================
+# RATE LIMITING & API PROTECTION
+# ============================================================================
+# slowapi removed -- unused, ruff handles linting (was v0.1.9)
+
+# ============================================================================
+# DATA VALIDATION & SERIALIZATION
+# ============================================================================
+# jsonschema removed -- Pydantic handles validation (was v4.26.0)
+orjson==3.11.7                      # Ultra-fast JSON parsing and serialization
+
+# ============================================================================
+# TESTING & QUALITY ASSURANCE
+# ============================================================================
+# Testing Frameworks
+pytest==9.0.2                       # Testing framework
+pytest-asyncio==1.3.0               # Async test support
+pytest-cov==7.0.0                   # Coverage reporting
+pytest-mock==3.15.1                 # Mock/patch for pytest
+
+# Code Quality Tools
+black==26.1.0                       # Code formatter
+isort==7.0.0                        # Import sorting
+pylint==4.0.4                       # Linter
+mypy==1.19.1                        # Static type checker
+# flake8 removed -- ruff covers all flake8 rules (was v7.3.0)
+
+# ============================================================================
+# NOTES
+# ============================================================================
+# - All packages pinned to exact versions (==) for reproducible builds
+# - Use `pip install --upgrade <pkg>` to update specific packages
+# - feedparser and playwright remain >= as they were not in freeze output
+# - Binary packages (psycopg2-binary) used for easier deployment
+# - For lock file, run: pip freeze > requirements.lock

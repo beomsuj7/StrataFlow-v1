@@ -1,0 +1,48 @@
+{
+  "description": "Slow API response time detection",
+  "analysis_config": {
+    "bucket_span": "10m",
+    "detectors": [
+      {
+        "detector_description": "High API latency",
+        "function": "high_mean",
+        "field_name": "duration_ms",
+        "partition_field_name": "service.keyword"
+      },
+      {
+        "detector_description": "API latency spike",
+        "function": "mean",
+        "field_name": "duration_ms",
+        "by_field_name": "http_method.keyword",
+        "partition_field_name": "service.keyword"
+      },
+      {
+        "detector_description": "Unusual response time distribution",
+        "function": "high_varp",
+        "field_name": "duration_ms",
+        "partition_field_name": "service.keyword"
+      }
+    ],
+    "influencers": [
+      "service.keyword",
+      "http_method.keyword",
+      "http_status",
+      "symbol.keyword"
+    ]
+  },
+  "data_description": {
+    "time_field": "@timestamp",
+    "time_format": "epoch_ms"
+  },
+  "analysis_limits": {
+    "model_memory_limit": "512mb"
+  },
+  "model_plot_config": {
+    "enabled": true,
+    "annotations_enabled": true
+  },
+  "custom_settings": {
+    "created_by": "kis-trading-system",
+    "job_type": "latency_detection"
+  }
+}

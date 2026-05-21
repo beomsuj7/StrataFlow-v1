@@ -1,0 +1,58 @@
+# ============================================================================
+# Git Line Ending Configuration
+# All files that run on Linux containers must use LF line endings
+# ============================================================================
+
+# Default: auto-detect
+* text=auto
+
+# Shell scripts - MUST be LF (Linux containers)
+*.sh text eol=lf
+
+# Python files
+*.py text eol=lf
+
+# Docker
+Dockerfile text eol=lf
+*.dockerfile text eol=lf
+docker-compose*.yml text eol=lf
+
+# Config files used in containers
+*.ini text eol=lf
+*.cfg text eol=lf
+*.conf text eol=lf
+*.toml text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.env text eol=lf
+*.env.* text eol=lf
+
+# Alembic / SQL
+*.mako text eol=lf
+*.sql text eol=lf
+
+# JavaScript / TypeScript (frontend container)
+*.js text eol=lf
+*.jsx text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+
+# Web assets
+*.html text eol=lf
+*.css text eol=lf
+*.scss text eol=lf
+*.md text eol=lf
+
+# Ignore binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary

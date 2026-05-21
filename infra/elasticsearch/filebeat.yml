@@ -1,0 +1,111 @@
+# ==========================================================================
+# Filebeat Configuration -- Docker Log Shipping to Elasticsearch
+# ==========================================================================
+#
+# Collects JSON logs from all Docker containers via the Docker daemon socket,
+# auto-discovers KIS Trading Platform services, and ships structured logs
+# to Elasticsearch with ILM lifecycle management.
+#
+# Usage:  Mounted into the filebeat container via docker-compose.yml
+# ==========================================================================
+
+filebeat.autodiscover:
+  providers:
+    - type: docker
+      hints.enabled: true
+      templates:
+        # -- Backend --
+        - condition:
+            contains:
+              docker.container.name: "backend"
+          config:
+            - type: container
+              paths: ["/var/lib/docker/containers/${data.docker.container.id}/*.log"]
+              json.keys_under_root: true
+              json.add_error_key: true
+              json.overwrite_keys: true
+              fields:
+                service: backend
+              fields_under_root: true
+
+        # -- Crawler --
+        - condition:
+            contains:
+              docker.container.name: "crawler"
+          config:
+            - type: container
+              paths: ["/var/lib/docker/containers/${data.docker.container.id}/*.log"]
+              json.keys_under_root: true
+              json.add_error_key: true
+              json.overwrite_keys: true
+              fields:
+                service: crawler
+              fields_under_root: true
+
+        # -- TradingBot --
+        - condition:
+            contains:
+              docker.container.name: "tradingbot"
+          config:
+            - type: container
+              paths: ["/var/lib/docker/containers/${data.docker.container.id}/*.log"]
+              json.keys_under_root: true
+              json.add_error_key: true
+              json.overwrite_keys: true
+              fields:
+                service: tradingbot
+              fields_under_root: true
+
+        # -- Frontend (Next.js) --
+        - condition:
+            contains:
+              docker.container.name: "frontend"
+          config:
+            - type: container
+              paths: ["/var/lib/docker/containers/${data.docker.container.id}/*.log"]
+              fields:
+                service: frontend
+              fields_under_root: true
+
+# -- Processors --------------------------------------------------------
+processors:
+  - add_docker_metadata:
+      host: "unix:///var/run/docker.sock"
+  - add_host_metadata: ~
+  - timestamp:
+      field: timestamp
+      layouts:
+        - "2006-01-02T15:04:05.000Z"
+        - "2006-01-02 15:04:05"
+      target_field: "@timestamp"
+      ignore_failure: true
+  - drop_fields:
+      fields: ["agent", "ecs", "host.name"]
+      ignore_missing: true
+
+# -- Output ------------------------------------------------------------
+output.elasticsearch:
+  hosts: ["http://elasticsearch:9200"]
+  username: "elastic"
+  password: "${ES_PASSWORD:changeme}"
+  index: "kis-logs-%{[service]}-%{+yyyy.MM.dd}"
+  pipeline: ""
+
+# -- ILM ---------------------------------------------------------------
+setup.ilm.enabled: true
+setup.ilm.rollover_alias: "kis-logs"
+setup.ilm.pattern: "{now/d}-000001"
+setup.ilm.policy_name: "kis-logs-policy"
+
+# -- Template ----------------------------------------------------------
+setup.template.name: "kis-logs"
+setup.template.pattern: "kis-logs-*"
+
+# -- Kibana (for dashboards) ------------------------------------------
+setup.kibana:
+  host: "http://kibana:5601"
+
+# -- Logging ----------------------------------------------------------
+logging.level: info
+logging.to_stderr: true
+logging.metrics.enabled: false

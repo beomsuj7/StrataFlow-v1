@@ -1,0 +1,56 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0,
+    "analysis": {
+      "analyzer": {
+        "nori_analyzer": {
+          "type": "custom",
+          "tokenizer": "nori_tokenizer",
+          "filter": ["lowercase", "nori_part_of_speech"]
+        }
+      },
+      "filter": {
+        "nori_part_of_speech": {
+          "type": "nori_part_of_speech",
+          "stoptags": ["E", "IC", "J", "MAG", "MAJ", "MM", "SP", "SSC", "SSO", "SC", "SE", "XPN", "XSA", "XSN", "XSV", "UNA", "NA", "VSV"]
+        }
+      }
+    }
+  },
+  "mappings": {
+    "properties": {
+      "entry_id": { "type": "keyword" },
+      "timestamp": { "type": "date" },
+      "symbol": { "type": "keyword" },
+      "side": { "type": "keyword" },
+      "quantity": { "type": "integer" },
+      "price": { "type": "double" },
+      "executed_price": { "type": "double" },
+      "commission": { "type": "double" },
+      "tax": { "type": "double" },
+      "trigger_strategy_name": { "type": "keyword" },
+      "trigger_condition": {
+        "type": "text",
+        "analyzer": "nori_analyzer",
+        "fields": {
+          "keyword": { "type": "keyword", "ignore_above": 512 }
+        }
+      },
+      "trigger_indicator_values": { "type": "flattened" },
+      "status": { "type": "keyword" },
+      "realized_pnl": { "type": "double" },
+      "pnl_percentage": { "type": "double" },
+      "notes": {
+        "type": "text",
+        "analyzer": "nori_analyzer",
+        "fields": {
+          "keyword": { "type": "keyword", "ignore_above": 1024 }
+        }
+      },
+      "market_conditions": { "type": "flattened" },
+      "account_id": { "type": "keyword" },
+      "strategy_type": { "type": "keyword" }
+    }
+  }
+}

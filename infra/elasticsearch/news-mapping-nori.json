@@ -1,0 +1,197 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0,
+    "index": {
+      "max_result_window": 10000
+    },
+    "analysis": {
+      "analyzer": {
+        "nori_analyzer": {
+          "type": "custom",
+          "tokenizer": "nori_tokenizer",
+          "filter": [
+            "nori_posfilter",
+            "lowercase",
+            "nori_readingform"
+          ]
+        },
+        "nori_analyzer_with_synonyms": {
+          "type": "custom",
+          "tokenizer": "nori_tokenizer",
+          "filter": [
+            "nori_posfilter",
+            "lowercase",
+            "synonym_filter",
+            "nori_readingform"
+          ]
+        }
+      },
+      "tokenizer": {
+        "nori_tokenizer": {
+          "type": "nori_tokenizer",
+          "decompound_mode": "mixed",
+          "user_dictionary_rules": [
+            "삼성전자",
+            "SK하이닉스",
+            "LG에너지솔루션",
+            "네이버",
+            "카카오",
+            "현대자동차",
+            "기아",
+            "포스코",
+            "한국전력",
+            "KB금융"
+          ]
+        }
+      },
+      "filter": {
+        "nori_posfilter": {
+          "type": "nori_part_of_speech",
+          "stoptags": [
+            "E",
+            "IC",
+            "J",
+            "MAG",
+            "MAJ",
+            "MM",
+            "SP",
+            "SSC",
+            "SSO",
+            "SC",
+            "SE",
+            "XPN",
+            "XSA",
+            "XSN",
+            "XSV",
+            "UNA",
+            "NA",
+            "VSV"
+          ]
+        },
+        "synonym_filter": {
+          "type": "synonym",
+          "lenient": true,
+          "synonyms": [
+            "삼성, 삼성전자, samsung",
+            "sk, sk하이닉스, skhynix",
+            "lg, lg에너지솔루션, lg에너지",
+            "현대, 현대자동차, 현대차",
+            "주가, 시세, 가격",
+            "상승, 오름, 증가",
+            "하락, 떨어짐, 감소",
+            "매수, 매입, 사다",
+            "매도, 매각, 팔다"
+          ]
+        }
+      }
+    }
+  },
+  "mappings": {
+    "properties": {
+      "article_id": {
+        "type": "keyword"
+      },
+      "title": {
+        "type": "text",
+        "analyzer": "nori_analyzer",
+        "fields": {
+          "keyword": {
+            "type": "keyword",
+            "ignore_above": 256
+          },
+          "nori": {
+            "type": "text",
+            "analyzer": "nori_analyzer"
+          },
+          "nori_synonym": {
+            "type": "text",
+            "analyzer": "nori_analyzer_with_synonyms"
+          }
+        }
+      },
+      "content": {
+        "type": "text",
+        "analyzer": "nori_analyzer",
+        "fields": {
+          "nori": {
+            "type": "text",
+            "analyzer": "nori_analyzer"
+          },
+          "nori_synonym": {
+            "type": "text",
+            "analyzer": "nori_analyzer_with_synonyms"
+          }
+        }
+      },
+      "summary": {
+        "type": "text",
+        "analyzer": "nori_analyzer",
+        "fields": {
+          "nori": {
+            "type": "text",
+            "analyzer": "nori_analyzer"
+          },
+          "nori_synonym": {
+            "type": "text",
+            "analyzer": "nori_analyzer_with_synonyms"
+          }
+        }
+      },
+      "author": {
+        "type": "keyword"
+      },
+      "source": {
+        "type": "keyword"
+      },
+      "source_type": {
+        "type": "keyword"
+      },
+      "url": {
+        "type": "keyword"
+      },
+      "published_at": {
+        "type": "date"
+      },
+      "collected_at": {
+        "type": "date"
+      },
+      "symbols": {
+        "type": "keyword"
+      },
+      "sentiment": {
+        "type": "keyword"
+      },
+      "sentiment_score": {
+        "type": "float"
+      },
+      "positive_prob": {
+        "type": "float"
+      },
+      "negative_prob": {
+        "type": "float"
+      },
+      "neutral_prob": {
+        "type": "float"
+      },
+      "tags": {
+        "type": "keyword"
+      },
+      "category": {
+        "type": "keyword"
+      },
+      "language": {
+        "type": "keyword"
+      },
+      "view_count": {
+        "type": "integer"
+      },
+      "like_count": {
+        "type": "integer"
+      },
+      "comment_count": {
+        "type": "integer"
+      }
+    }
+  }
+}

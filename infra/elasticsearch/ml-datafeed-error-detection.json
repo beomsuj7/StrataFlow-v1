@@ -1,0 +1,77 @@
+{
+  "description": "Datafeed for error detection ML job",
+  "indices": [
+    "kis-trading-logs-*"
+  ],
+  "query": {
+    "bool": {
+      "must": [
+        {
+          "exists": {
+            "field": "level"
+          }
+        }
+      ],
+      "should": [
+        {
+          "term": {
+            "level": "ERROR"
+          }
+        },
+        {
+          "range": {
+            "http_status": {
+              "gte": 400
+            }
+          }
+        }
+      ],
+      "minimum_should_match": 0
+    }
+  },
+  "aggregations": {
+    "buckets": {
+      "date_histogram": {
+        "field": "@timestamp",
+        "fixed_interval": "5m"
+      },
+      "aggregations": {
+        "service.keyword": {
+          "terms": {
+            "field": "service.keyword",
+            "size": 10
+          },
+          "aggregations": {
+            "@timestamp": {
+              "max": {
+                "field": "@timestamp"
+              }
+            },
+            "is_error": {
+              "avg": {
+                "script": {
+                  "source": "doc['level.keyword'].value == 'ERROR' || doc['http_status'].value >= 400 ? 1 : 0"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "script_fields": {
+    "is_error": {
+      "script": {
+        "lang": "painless",
+        "source": "if (doc.containsKey('level.keyword') && doc['level.keyword'].size() > 0 && doc['level.keyword'].value == 'ERROR') { return 1; } if (doc.containsKey('http_status') && doc['http_status'].size() > 0 && doc['http_status'].value >= 400) { return 1; } return 0;"
+      }
+    }
+  },
+  "chunking_config": {
+    "mode": "auto"
+  },
+  "delayed_data_check_config": {
+    "enabled": true,
+    "check_window": "60m"
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "mappings": {
+    "properties": {
+      "symbol": {
+        "type": "keyword"
+      },
+      "company_name": {
+        "type": "text",
+        "fields": {
+          "keyword": {
+            "type": "keyword"
+          }
+        }
+      },
+      "sector": {
+        "type": "keyword"
+      },
+      "industry": {
+        "type": "keyword"
+      },
+      "market_cap": {
+        "type": "double"
+      },
+      "timestamp": {
+        "type": "date"
+      },
+      "open_price": {
+        "type": "double"
+      },
+      "high_price": {
+        "type": "double"
+      },
+      "low_price": {
+        "type": "double"
+      },
+      "close_price": {
+        "type": "double"
+      },
+      "volume": {
+        "type": "long"
+      },
+      "vwap": {
+        "type": "double"
+      },
+      "indicators": {
+        "type": "object",
+        "properties": {
+          "ma5": { "type": "double" },
+          "ma10": { "type": "double" },
+          "ma20": { "type": "double" },
+          "ma50": { "type": "double" },
+          "ma200": { "type": "double" },
+          "rsi_14": { "type": "double" },
+          "macd": { "type": "double" },
+          "macd_signal": { "type": "double" },
+          "atr_14": { "type": "double" },
+          "bb_upper": { "type": "double" },
+          "bb_middle": { "type": "double" },
+          "bb_lower": { "type": "double" }
+        }
+      },
+      "metadata": {
+        "type": "object",
+        "properties": {
+          "exchange": { "type": "keyword" },
+          "currency": { "type": "keyword" },
+          "country": { "type": "keyword" },
+          "description": { "type": "text" }
+        }
+      },
+      "crawled_at": {
+        "type": "date"
+      },
+      "data_source": {
+        "type": "keyword"
+      }
+    }
+  },
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0,
+    "index": {
+      "max_result_window": 10000
+    }
+  }
+}

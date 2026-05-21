@@ -1,0 +1,29 @@
+# Alembic Migration README
+# ========================
+#
+# This directory contains the Alembic migration environment for the trading platform.
+#
+# ## Quick Start
+#
+# 1. Ensure DATABASE_* environment variables are set (see .env.example)
+# 2. Generate initial migration:
+#      alembic revision --autogenerate -m "initial schema"
+# 3. Apply migrations:
+#      alembic upgrade head
+#
+# ## Common Commands
+#
+#   alembic current                        # Show current revision
+#   alembic history --verbose              # Show migration history
+#   alembic revision --autogenerate -m ""  # Auto-generate from model diff
+#   alembic upgrade head                   # Apply all pending migrations
+#   alembic upgrade +1                     # Apply next migration
+#   alembic downgrade -1                   # Roll back one migration
+#   alembic downgrade base                 # Roll back all migrations
+#
+# ## Notes
+#
+# - env.py uses asyncpg driver for online migrations (matching the app)
+# - Target metadata comes from shared.database.models.base.Base
+# - All ORM models in shared/database/models/ are imported for autogenerate
+# - For initial setup, schema.sql in infra/postgres/ is the baseline

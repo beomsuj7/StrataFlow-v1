@@ -1,0 +1,158 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.11"
+  NODE_VERSION: "20"
+
+jobs:
+  # ------------------------------------------------
+  # 1. Lint & Type-check
+  # ------------------------------------------------
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Ruff lint
+        run: ruff check . --output-format=github
+      - name: Ruff format check
+        run: ruff format --check .
+      - name: Mypy (backend)
+        run: mypy backend/app --ignore-missing-imports --no-error-summary
+
+  # ------------------------------------------------
+  # 2. Backend Tests
+  # ------------------------------------------------
+  backend-tests:
+    runs-on: ubuntu-latest
+    needs: lint
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: test_db
+        ports: [5432:5432]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports: [6379:6379]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_HOST: localhost
+      DATABASE_PORT: 5432
+      DATABASE_NAME: test_db
+      DATABASE_USER: test
+      DATABASE_PASSWORD: test
+      REDIS_HOST: localhost
+      REDIS_PORT: 6379
+      ENVIRONMENT: test
+      SECRET_KEY: ci-test-secret-key-not-for-production
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Run backend tests
+        run: |
+          python -m pytest backend/tests/ \
+            --tb=short \
+            -q \
+            --timeout=60 \
+            -x \
+            --ignore=backend/tests/integration/
+      - name: Run shared tests
+        run: |
+          python -m pytest shared/tests/ \
+            --tb=short \
+            -q \
+            --timeout=60
+
+  # ------------------------------------------------
+  # 3. Frontend Tests
+  # ------------------------------------------------
+  frontend-tests:
+    runs-on: ubuntu-latest
+    needs: lint
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: TypeScript type-check
+        run: npx tsc --noEmit
+      - name: Jest unit tests
+        run: npx jest --ci --passWithNoTests
+
+  # ------------------------------------------------
+  # 4. Docker Build Smoke Test
+  # ------------------------------------------------
+  docker-build:
+    runs-on: ubuntu-latest
+    needs: [backend-tests, frontend-tests]
+    if: github.event_name == 'push'
+    strategy:
+      matrix:
+        service: [backend, frontend, crawler, tradingbot]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ${{ matrix.service }} image
+        run: |
+          docker build \
+            -f ${{ matrix.service }}/Dockerfile \
+            -t kis-trading/${{ matrix.service }}:ci \
+            --build-arg PYTHON_VERSION=${{ env.PYTHON_VERSION }} \
+            .
+
+  # ------------------------------------------------
+  # 5. Security Scan
+  # ------------------------------------------------
+  security:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install pip-audit safety
+      - name: pip-audit
+        run: pip-audit -r requirements.txt --ignore-vuln PYSEC-2024-* || true
+      - name: Secrets scan
+        uses: trufflesecurity/trufflehog@main
+        with:
+          extra_args: --only-verified

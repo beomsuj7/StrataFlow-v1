@@ -1,0 +1,45 @@
+{
+  "description": "Error rate spike detection for KIS Trading system logs",
+  "analysis_config": {
+    "bucket_span": "5m",
+    "detectors": [
+      {
+        "detector_description": "High error count",
+        "function": "high_count",
+        "partition_field_name": "service.keyword"
+      },
+      {
+        "detector_description": "Error rate increase",
+        "function": "mean",
+        "field_name": "is_error",
+        "partition_field_name": "service.keyword"
+      },
+      {
+        "detector_description": "Rare error messages",
+        "function": "rare",
+        "by_field_name": "message.keyword"
+      }
+    ],
+    "influencers": [
+      "service.keyword",
+      "logger.keyword",
+      "http_status"
+    ]
+  },
+  "data_description": {
+    "time_field": "@timestamp",
+    "time_format": "epoch_ms"
+  },
+  "analysis_limits": {
+    "model_memory_limit": "512mb",
+    "categorization_examples_limit": 4
+  },
+  "model_plot_config": {
+    "enabled": true,
+    "annotations_enabled": true
+  },
+  "custom_settings": {
+    "created_by": "kis-trading-system",
+    "job_type": "error_detection"
+  }
+}

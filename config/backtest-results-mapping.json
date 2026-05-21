@@ -1,0 +1,49 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0,
+    "analysis": {
+      "analyzer": {
+        "nori_analyzer": {
+          "type": "custom",
+          "tokenizer": "nori_tokenizer",
+          "filter": ["lowercase", "nori_part_of_speech"]
+        }
+      },
+      "filter": {
+        "nori_part_of_speech": {
+          "type": "nori_part_of_speech",
+          "stoptags": ["E", "IC", "J", "MAG", "MAJ", "MM", "SP", "SSC", "SSO", "SC", "SE", "XPN", "XSA", "XSN", "XSV", "UNA", "NA", "VSV"]
+        }
+      }
+    }
+  },
+  "mappings": {
+    "properties": {
+      "backtest_id": { "type": "keyword" },
+      "strategy_id": { "type": "keyword" },
+      "strategy_name": {
+        "type": "text",
+        "analyzer": "nori_analyzer",
+        "fields": { "keyword": { "type": "keyword" } }
+      },
+      "strategy_type": { "type": "keyword" },
+      "symbols": { "type": "keyword" },
+      "start_date": { "type": "date" },
+      "end_date": { "type": "date" },
+      "completed_at": { "type": "date" },
+      "initial_capital": { "type": "double" },
+      "final_capital": { "type": "double" },
+      "total_return_pct": { "type": "double" },
+      "sharpe_ratio": { "type": "double" },
+      "max_drawdown_pct": { "type": "double" },
+      "win_rate": { "type": "double" },
+      "total_trades": { "type": "integer" },
+      "winning_trades": { "type": "integer" },
+      "losing_trades": { "type": "integer" },
+      "timeframe": { "type": "keyword" },
+      "parameters": { "type": "flattened" },
+      "status": { "type": "keyword" }
+    }
+  }
+}

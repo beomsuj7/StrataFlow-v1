@@ -1,0 +1,394 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 0 0% 100%;
+  --foreground: 222.2 84% 4.9%;
+  --card: 0 0% 100%;
+  --card-foreground: 222.2 84% 4.9%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222.2 84% 4.9%;
+  --primary: 221.2 83.2% 53.3%;
+  --primary-foreground: 210 40% 98%;
+  --secondary: 210 40% 96.1%;
+  --secondary-foreground: 222.2 47.4% 11.2%;
+  --muted: 210 40% 96.1%;
+  --muted-foreground: 215.4 16.3% 46.9%;
+  --accent: 210 40% 96.1%;
+  --accent-foreground: 222.2 47.4% 11.2%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 210 40% 98%;
+  --success: 142 76% 36%;
+  --warning: 38 92% 50%;
+  --border: 214.3 31.8% 91.4%;
+  --input: 214.3 31.8% 91.4%;
+  --ring: 221.2 83.2% 53.3%;
+  --radius: 0.5rem;
+
+  /* Layout — z-index scale */
+  --z-topbar: 30;
+  --z-sidebar-backdrop: 40;
+  --z-sidebar: 50;
+  --z-bottom-nav: 50;
+  --z-drawer: 60;
+  --z-modal: 70;
+  --z-popover: 80;
+  --z-tooltip: 90;
+
+  /* Layout — header heights */
+  --header-h-mobile: 3.5rem;   /* 56px */
+  --header-h-desktop: 4rem;    /* 64px */
+}
+
+.dark {
+  --background: 224 71% 4%;
+  --foreground: 213 31% 91%;
+  --card: 224 71% 4%;
+  --card-foreground: 213 31% 91%;
+  --popover: 224 71% 4%;
+  --popover-foreground: 213 31% 91%;
+  --primary: 217 91% 60%;
+  --primary-foreground: 222.2 47.4% 1.2%;
+  --secondary: 222.2 47.4% 11.2%;
+  --secondary-foreground: 210 40% 98%;
+  --muted: 223 47% 11%;
+  --muted-foreground: 215.4 16.3% 56.9%;
+  --accent: 216 34% 17%;
+  --accent-foreground: 210 40% 98%;
+  --destructive: 0 63% 31%;
+  --destructive-foreground: 210 40% 98%;
+  --success: 142 71% 45%;
+  --warning: 38 92% 50%;
+  --border: 216 34% 17%;
+  --input: 216 34% 17%;
+  --ring: 216 34% 17%;
+  
+  /* Financial Trading - Background Depth System */
+  --depth-1: 224 71% 4%;     /* Base layer */
+  --depth-2: 224 71% 7%;     /* Elevated cards */
+  --depth-3: 224 71% 10%;    /* Modals, popovers */
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  
+  /* Apply tabular nums to financial data elements */
+  .font-tabular,
+  [data-financial],
+  .price,
+  .volume,
+  .amount {
+    font-feature-settings: 'tnum';
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer utilities {
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    height: 4px;
+    width: 4px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted-foreground) / 0.3);
+    border-radius: 2px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground) / 0.5);
+  }
+  .scrollbar-thin {
+    scrollbar-width: thin;
+  }
+  
+  /* Density Mode Utilities — class names match theme-store: density-compact / density-normal / density-comfortable */
+  .density-compact {
+    --spacing-unit: 0.5rem;
+    --text-sm: 0.75rem;
+    --text-base: 0.875rem;
+    --padding-card: 0.75rem;
+    --padding-input: 0.5rem;
+    --table-row-height: 2rem;
+  }
+
+  .density-normal {
+    --spacing-unit: 0.625rem;
+    --text-sm: 0.8125rem;
+    --text-base: 0.9375rem;
+    --padding-card: 1rem;
+    --padding-input: 0.625rem;
+    --table-row-height: 2.25rem;
+  }
+  
+  .density-comfortable {
+    --spacing-unit: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --padding-card: 1.25rem;
+    --padding-input: 0.75rem;
+    --table-row-height: 2.5rem;
+  }
+}
+
+/* =========================
+   CUSTOM THEME EXTENSIONS
+   ========================= */
+
+/* Bloomberg Terminal Theme */
+.bloomberg {
+  --background: 0 0% 0%;
+  --foreground: 38 92% 50%;
+  --card: 0 0% 5%;
+  --card-foreground: 38 92% 50%;
+  --popover: 0 0% 5%;
+  --popover-foreground: 38 92% 50%;
+  --primary: 38 92% 50%;
+  --primary-foreground: 0 0% 0%;
+  --secondary: 0 0% 10%;
+  --secondary-foreground: 38 92% 50%;
+  --muted: 0 0% 10%;
+  --muted-foreground: 38 92% 40%;
+  --accent: 38 92% 50%;
+  --accent-foreground: 0 0% 0%;
+  --border: 38 92% 20%;
+  --input: 38 92% 20%;
+  --ring: 38 92% 50%;
+}
+
+/* High Contrast Mode */
+.high-contrast {
+  --foreground: 0 0% 100%;
+  --background: 0 0% 0%;
+  --card: 0 0% 10%;
+  --border: 0 0% 100%;
+  --primary: 210 100% 50%;
+}
+
+.high-contrast.dark {
+  --foreground: 0 0% 0%;
+  --background: 0 0% 100%;
+  --card: 0 0% 95%;
+  --border: 0 0% 0%;
+}
+
+/* Reduce Motion (Accessibility) */
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Enhanced Focus Visible (WCAG 2.1 AA) */
+*:focus-visible {
+  outline: 3px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+
+/* Chart Color Schemes */
+:root {
+  --chart-buy: #10b981;
+  --chart-sell: #ef4444;
+}
+
+.colorblind {
+  --chart-buy: #3b82f6; /* Blue for colorblind users */
+  --chart-sell: #f59e0b; /* Orange for colorblind users */
+}
+
+.monochrome {
+  --chart-buy: #000000;
+  --chart-sell: #6b7280;
+}
+
+/* Density Overrides — consuming CSS variables */
+.density-compact .card-padding,
+.density-normal .card-padding,
+.density-comfortable .card-padding {
+  padding: var(--padding-card, 1rem);
+}
+
+.density-compact .input-padding,
+.density-normal .input-padding,
+.density-comfortable .input-padding {
+  padding: var(--padding-input, 0.625rem);
+}
+
+/* ============================================
+   Mobile & Tablet Responsiveness
+   ============================================ */
+
+/*
+ * IMPORTANT: Avoid generic element selectors with !important.
+ * Use opt-in utility classes instead so Tailwind responsive
+ * classes are not overridden.
+ */
+
+/* Opt-in touch-friendly sizes (apply .touch-target to specific buttons) */
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Tab triggers: ensure 44px minimum touch target on mobile */
+@media (max-width: 639px) {
+  [role="tablist"] button,
+  [role="tablist"] [role="tab"] {
+    min-height: 40px;
+  }
+}
+
+/* Trading controls - larger for touch (opt-in) */
+.trading-button {
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+  .trading-button {
+    padding: 1rem;
+  }
+
+  /* Chart container heights for tablets */
+  .chart-container {
+    height: 350px;
+  }
+}
+
+/* Opt-in mobile utilities */
+@media (max-width: 767px) {
+  /* Hide elements explicitly marked for hiding on mobile */
+  .mobile-hide {
+    display: none !important;
+  }
+
+  /* Opt-in: cards that should be edge-to-edge on mobile */
+  .mobile-edge-card {
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+
+  /* Chart containers on mobile */
+  .chart-container {
+    height: 250px;
+  }
+
+  /* Mobile-friendly modals */
+  .modal-content {
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+}
+
+/* Bottom navigation (opt-in component) */
+.mobile-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-bottom-nav, 50);
+  background: hsl(var(--card));
+  border-top: 1px solid hsl(var(--border));
+  padding: 0.5rem 0.75rem;
+  padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.25rem;
+}
+
+.mobile-bottom-nav button,
+.mobile-bottom-nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  padding: 0.5rem 0.25rem;
+  border-radius: 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: hsl(var(--muted-foreground));
+  transition: color 0.15s, background-color 0.15s;
+  min-height: 44px;
+}
+
+.mobile-bottom-nav button:hover,
+.mobile-bottom-nav a:hover,
+.mobile-bottom-nav .active {
+  color: hsl(var(--primary));
+  background: hsl(var(--primary) / 0.08);
+}
+
+.mobile-bottom-nav svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+/* Landscape orientation adjustments */
+@media (max-width: 1024px) and (orientation: landscape) {
+  .container {
+    max-width: 100%;
+  }
+}
+
+/* High DPI displays (Retina) */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  svg,
+  img {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Touch devices: use active states instead of hover */
+@media (hover: none) and (pointer: coarse) {
+  *:active:not(:disabled) {
+    opacity: 0.85;
+    transition: opacity 0.1s;
+  }
+}
+
+/* Safe area insets for notched devices */
+@supports (padding: env(safe-area-inset-bottom)) {
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .safe-top {
+    padding-top: env(safe-area-inset-top);
+  }
+}
+
+/* Print styles for reports */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: white !important;
+    color: black !important;
+  }
+
+  .card {
+    border: 1px solid #ddd !important;
+    page-break-inside: avoid;
+  }
+}

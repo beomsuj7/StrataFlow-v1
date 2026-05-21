@@ -1,0 +1,197 @@
+/**
+ * Korean (한국어) translations -- default locale
+ */
+const ko = {
+  // -- Common --
+  common: {
+    skipToContent: '메인 콘텐츠로 이동',
+    loading: '로딩 중...',
+    error: '오류',
+    confirm: '확인',
+    cancel: '취소',
+    save: '저장',
+    delete: '삭제',
+    edit: '수정',
+    close: '닫기',
+    search: '검색',
+    noData: '데이터 없음',
+  },
+
+  // -- Navigation Items --
+  nav: {
+    dashboard: '대시보드',
+    terminal: '터미널',
+    intelligence: '인텔리전스',
+    market: '시장',
+    trading: '거래',
+    portfolio: '포트폴리오',
+    rebalance: '리밸런싱',
+    watchlist: '관심종목',
+    news: '뉴스 & AI',
+    opportunities: '투자 기회',
+    analysis: '분석',
+    scanner: '종목 스캐너',
+    calendar: '경제 캘린더',
+    flow: '수급 흐름',
+    briefing: '마켓 브리핑',
+    strategy: '전략 & 봇',
+    journal: '투자 일지',
+    bot: '봇 관리',
+    paperTrading: '모의투자',
+    positionSizing: '포지션 사이징',
+    algoExecution: '알고리즘 실행',
+    taxCalculator: '세금.수수료 계산기',
+    reports: '보고서',
+    alerts: '알림',
+    notifications: '알림 센터',
+    settings: '설정',
+    status: '시스템 상태',
+    admin: '관리자 대시보드',
+  },
+
+  navDesc: {
+    dashboard: '포트폴리오 개요 및 빠른 통계',
+    terminal: '실시간 시세, 차트, 주문, 포지션',
+    intelligence: 'AI 분석, 뉴스, 스캐너, 기회 탐색',
+    market: '시장 데이터, 지수, 섹터 분석',
+    trading: '주문 관리 및 체결',
+    portfolio: '계좌, 포지션, 성과 분석',
+    rebalance: '포트폴리오 목표 비중 자동 리밸런싱',
+    watchlist: '실시간 시세로 관심 종목 추적',
+    news: 'AI 분석이 포함된 금융 뉴스 및 인사이트',
+    opportunities: 'AI 기반 투자 기회 탐색 및 분석',
+    analysis: '백테스팅, 기술적 분석, 보고서',
+    scanner: '조건별 종목 필터링 및 탐색',
+    calendar: '주요 경제 이벤트 일정 및 중요도',
+    flow: '기관.외국인.개인 투자자 수급 차트',
+    briefing: 'AI 기반 일일 마켓 브리핑',
+    strategy: '자동 트레이딩 전략 및 봇 관리',
+    journal: '트레이딩 일지 및 리서치 노트',
+    bot: 'AI 트레이딩 봇 제어 및 모니터링',
+    paperTrading: '가상 포트폴리오 모의매매 대시보드',
+    positionSizing: '켈리 공식 기반 최적 포지션 크기 계산',
+    algoExecution: 'TWAP/VWAP/Iceberg 알고리즘 주문 시뮬레이션',
+    taxCalculator: '거래 수수료, 세금, 손익 계산',
+    reports: '손익 캘린더, 내보내기, 수수료 분석',
+    alerts: '가격 알림 및 시스템 이벤트',
+    notifications: '트리거된 알림 및 시스템 경고 피드',
+    settings: '시스템 환경 설정 및 상태 모니터링',
+    status: '서비스 상태 및 헬스 체크 모니터링',
+    admin: '시스템 관리',
+  },
+
+  // -- Navigation Groups --
+  navGroups: {
+    dashboard: '',
+    trading: 'TRADING',
+    research: 'RESEARCH & AI',
+    algo: 'ALGO & BOT',
+    system: 'SYSTEM',
+    intelligence: '인텔리전스',
+    automation: '자동화',
+    admin: '관리',
+  },
+
+  // -- Mobile Navigation --
+  mobileNav: {
+    home: '홈',
+    research: '리서치',
+    order: '주문',
+    assets: '자산',
+    menu: '전체',
+    closeMenu: '닫기',
+    myAccount: '내 계좌',
+    darkMode: '다크모드 설정',
+    logout: '로그아웃',
+  },
+
+  // -- Sidebar --
+  sidebar: {
+    openSidebar: '사이드바 열기',
+    closeSidebar: '사이드바 닫기',
+    primaryNavigation: '주 내비게이션',
+    mainMenu: '메인 메뉴',
+    connected: '연결됨',
+    disconnected: '끊김',
+    websocketConnected: 'WebSocket: 연결됨',
+    websocketDisconnected: 'WebSocket: 연결 끊김',
+    marketOpen: '개장',
+    marketPreMarket: '장전',
+    marketClosed: '폐장',
+    marketDetailOpen: '한국 시장: 개장 중',
+    marketDetailPreMarket: '한국 시장: 장전 시간',
+    marketDetailClosed: '한국 시장: 폐장',
+    apiActive: 'API',
+    apiError: '오류',
+    apiChecking: '확인중',
+    apiDetailActive: 'KIS API: 활성',
+    apiDetailError: 'KIS API: 오류',
+    apiDetailChecking: 'KIS API: 확인 중…',
+  },
+
+  // -- Topbar --
+  topbar: {
+    label: '상단 메뉴 바',
+    openMenu: '메뉴 열기',
+    themeToggle: '테마 전환',
+    totalAssets: '총 자산',
+    todayPnl: '오늘 손익',
+    openNotifications: '알림 열기',
+    notifications: '알림',
+    noNotifications: '알림 없음',
+    viewAll: '모두 보기',
+    userMenu: '사용자 메뉴',
+    myAccount: '내 계정',
+    profile: '프로필',
+    logout: '로그아웃',
+    admin: '관리자',
+  },
+
+  // -- Page Titles --
+  pages: {
+    dashboard: '대시보드',
+    terminal: '터미널',
+    intelligence: 'AI 인텔리전스',
+    market: '시장 분석',
+    trading: '거래',
+    strategy: '전략 빌더',
+    portfolio: '포트폴리오',
+    settings: '설정',
+    account: '계좌',
+    watchlist: '관심종목',
+    alerts: '가격 알림',
+    notifications: '알림',
+    ai: 'AI 인사이트',
+    news: '뉴스',
+    analysis: '분석',
+    opportunities: '투자 기회',
+    reports: '리포트',
+    bot: '봇 모니터',
+    journal: '매매일지',
+    paper: '모의 투자',
+    status: '시스템 상태',
+    admin: '관리자',
+    scanner: '종목 스캐너',
+    calendar: '경제 캘린더',
+    flow: '수급 흐름',
+    briefing: '마켓 브리핑',
+    rebalance: '리밸런싱',
+    prediction: 'AI 예측',
+    recommendations: 'AI 추천종목',
+  },
+
+  // -- Language --
+  language: {
+    label: '언어',
+    ko: '한국어',
+    en: 'English',
+  },
+} as const
+
+// Structural type that preserves shape but allows any string values
+type DeepStringify<T> = {
+  [K in keyof T]: T[K] extends string ? string : DeepStringify<T[K]>
+}
+
+export type TranslationKeys = DeepStringify<typeof ko>
+export default ko

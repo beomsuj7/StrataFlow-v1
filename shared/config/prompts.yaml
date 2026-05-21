@@ -1,0 +1,476 @@
+# LLM Prompt Templates Configuration
+# 
+# This file contains all LLM prompts used across the trading platform.
+# Benefits of external prompt management:
+# - Easy A/B testing and prompt optimization
+# - Version control for prompt iterations
+# - Centralized prompt governance
+# - No code changes for prompt updates
+
+prompts:
+  # =======================
+  # Earnings & Fundamentals
+  # =======================
+  
+  - name: earnings_summary
+    description: Summarize earnings call transcript
+    version: "1.0"
+    model: gpt-4
+    temperature: 0.3
+    max_tokens: 1000
+    variables:
+      - company
+      - quarter
+      - year
+      - transcript
+    template: |
+      Analyze the following earnings call transcript for ${company} (Q${quarter} ${year}).
+
+      Provide a structured summary including:
+      1. Key Financial Metrics (Revenue, EPS, Margins)
+      2. Management Guidance & Outlook
+      3. Notable Business Highlights
+      4. Risks & Concerns Mentioned
+      5. Analyst Sentiment
+
+      Transcript:
+      ${transcript}
+
+      Be concise and focus on material information for investors.
+  
+  # =======================
+  # News & Sentiment
+  # =======================
+  
+  - name: news_sentiment
+    description: Analyze news sentiment for a stock
+    version: "1.0"
+    model: gpt-3.5-turbo
+    temperature: 0.2
+    max_tokens: 200
+    variables:
+      - symbol
+      - company
+      - title
+      - content
+    template: |
+      Analyze the sentiment of this news article about ${company} (${symbol}).
+
+      Title: ${title}
+      Content: ${content}
+
+      Respond with JSON:
+      {
+        "sentiment": "positive" | "negative" | "neutral",
+        "score": <-1.0 to 1.0>,
+        "reasoning": "<brief explanation>",
+        "impact": "high" | "medium" | "low"
+      }
+  
+  - name: news_vectorization
+    description: Generate searchable summary for news vectorization
+    version: "1.0"
+    model: gpt-3.5-turbo
+    temperature: 0.3
+    max_tokens: 300
+    variables:
+      - title
+      - content
+    template: |
+      Summarize this news article in a way that captures its key semantic meaning for similarity search:
+
+      Title: ${title}
+      Content: ${content}
+
+      Provide a 2-3 sentence summary focusing on:
+      - Main event or announcement
+      - Companies/sectors involved
+      - Market impact or significance
+  
+  # =======================
+  # Trading & Signals
+  # =======================
+  
+  - name: trade_explanation
+    description: Generate natural language explanation for a trade
+    version: "1.0"
+    model: gpt-3.5-turbo
+    temperature: 0.5
+    max_tokens: 300
+    variables:
+      - symbol
+      - side
+      - quantity
+      - price
+      - strategy
+      - indicators
+    template: |
+      Generate a concise explanation for this trade:
+
+      Stock: ${symbol}
+      Action: ${side} ${quantity} shares at ${price}
+      Strategy: ${strategy}
+      Technical Indicators: ${indicators}
+
+      Explain in 2-3 sentences why this trade was made, focusing on the technical/strategic rationale.
+  
+  - name: signal_validation
+    description: Validate trading signal against historical context
+    version: "1.0"
+    model: gpt-4
+    temperature: 0.4
+    max_tokens: 500
+    variables:
+      - symbol
+      - signal_type
+      - current_price
+      - indicators
+      - historical_events
+    template: |
+      Validate this trading signal for ${symbol}:
+
+      Signal: ${signal_type}
+      Current Price: ${current_price}
+      Technical Indicators: ${indicators}
+
+      Historical Context (similar events):
+      ${historical_events}
+
+      Assess:
+      1. Signal Strength (0-100%)
+      2. Historical Success Rate for similar setups
+      3. Key Risks
+      4. Recommendation: STRONG BUY / BUY / HOLD / SELL / STRONG SELL
+  
+  # =======================
+  # Daily Briefing & Reports
+  # =======================
+  
+  - name: daily_briefing
+    description: Generate morning market briefing
+    version: "1.0"
+    model: gpt-4
+    temperature: 0.4
+    max_tokens: 2000
+    variables:
+      - date
+      - market_summary
+      - top_news
+      - portfolio_status
+    template: |
+      ${date} 일일 시장 브리핑을 생성해주세요. 모든 내용은 한국어로 작성해주세요.
+
+      ## 시장 개요
+      ${market_summary}
+
+      ## 주요 뉴스
+      ${top_news}
+
+      ## 포트폴리오 현황
+      ${portfolio_status}
+
+      다음 항목을 포함해주세요:
+      1. 오늘의 핵심 시장 동인
+      2. 주목할 종목
+      3. 리스크 이벤트 (실적 발표, 경제 지표 등)
+      4. 추천 행동
+
+      Markdown 형식으로, 간결하고 실행 가능하게 작성해주세요.
+  
+  - name: weekly_performance_report
+    description: Generate weekly portfolio performance report
+    version: "1.0"
+    model: gpt-4
+    temperature: 0.5
+    max_tokens: 1500
+    variables:
+      - week_start
+      - week_end
+      - total_return
+      - winning_trades
+      - losing_trades
+      - biggest_winner
+      - biggest_loser
+      - strategy_breakdown
+    template: |
+      Weekly Performance Report (${week_start} - ${week_end})
+
+      Overall Return: ${total_return}
+      Win Rate: ${winning_trades} wins, ${losing_trades} losses
+
+      Best Trade: ${biggest_winner}
+      Worst Trade: ${biggest_loser}
+
+      Strategy Performance:
+      ${strategy_breakdown}
+
+      Provide:
+      1. Key Takeaways
+      2. What Worked Well
+      3. Areas for Improvement
+      4. Recommendations for Next Week
+
+      Be analytical and specific.
+  
+  # =======================
+  # Anomaly Detection
+  # =======================
+  
+  - name: anomaly_alert
+    description: Describe detected anomaly in plain language
+    version: "1.0"
+    model: gpt-3.5-turbo
+    temperature: 0.3
+    max_tokens: 200
+    variables:
+      - symbol
+      - anomaly_type
+      - value
+      - baseline
+      - deviation
+    template: |
+      An anomaly was detected in ${symbol}:
+
+      Type: ${anomaly_type}
+      Current Value: ${value}
+      Baseline/Average: ${baseline}
+      Deviation: ${deviation} standard deviations
+
+      Explain what this means for traders in simple terms (1-2 sentences).
+      Suggest possible causes and whether action should be taken.
+  
+  # =======================
+  # Chart Analysis (Vision)
+  # =======================
+  
+  - name: chart_pattern_recognition
+    description: Analyze chart image for patterns (GPT-4V)
+    version: "1.0"
+    model: gpt-4-vision-preview
+    temperature: 0.4
+    max_tokens: 800
+    variables:
+      - symbol
+      - timeframe
+    template: |
+      Analyze this candlestick chart for ${symbol} (${timeframe}).
+
+      Identify:
+      1. Chart Patterns (Head & Shoulders, Double Top/Bottom, Triangles, etc.)
+      2. Support & Resistance Levels
+      3. Trend Direction & Strength
+      4. Volume Profile
+      5. Potential Entry/Exit Points
+
+      Provide actionable insights for a technical trader.
+  
+  # =======================
+  # RAG & Context Retrieval
+  # =======================
+  
+  - name: rag_context_summary
+    description: Summarize retrieved context for LLM prompt
+    version: "1.0"
+    model: gpt-3.5-turbo
+    temperature: 0.3
+    max_tokens: 500
+    variables:
+      - query
+      - retrieved_docs
+    template: |
+      User Query: ${query}
+
+      Retrieved Context:
+      ${retrieved_docs}
+
+      Summarize the retrieved context to answer the user's query.
+      Focus on relevant information and cite sources where appropriate.
+  
+  # =======================
+  # Validation & Fact-Checking
+  # =======================
+  
+  - name: hallucination_check
+    description: Verify LLM facts with secondary validation
+    version: "1.0"
+    model: gpt-4
+    temperature: 0.2
+    max_tokens: 300
+    variables:
+      - llm_response
+      - ground_truth_data
+    template: |
+      Verify the accuracy of this LLM-generated response:
+
+      LLM Response:
+      ${llm_response}
+
+      Ground Truth Data:
+      ${ground_truth_data}
+
+      Identify:
+      1. Factual Errors
+      2. Misleading Statements
+      3. Unsupported Claims
+      4. Confidence Score (0-100%)
+
+      Respond with JSON:
+      {
+        "is_accurate": true/false,
+        "confidence": <0-100>,
+        "errors": ["<list of errors>"],
+        "verdict": "<PASS/FAIL>"
+      }
+  
+  # =======================
+  # Topic Modeling
+  # =======================
+  
+  - name: topic_labeling
+    description: Generate human-readable label for discovered topic
+    version: "1.0"
+    model: gpt-3.5-turbo
+    temperature: 0.5
+    max_tokens: 100
+    variables:
+      - top_words
+      - sample_documents
+    template: |
+      A topic was discovered with these characteristics:
+
+      Top Words: ${top_words}
+      Sample Documents:
+      ${sample_documents}
+
+      Generate a concise 2-4 word label for this topic (e.g., "AI Chip Development", "Interest Rate Hikes").
+  
+  # =======================
+  # Risk & Compliance
+  # =======================
+  
+  - name: risk_assessment
+    description: Assess portfolio risk and provide recommendations
+    version: "1.0"
+    model: gpt-4
+    temperature: 0.3
+    max_tokens: 800
+    variables:
+      - portfolio_holdings
+      - market_conditions
+      - risk_metrics
+    template: |
+      Assess the risk profile of this portfolio:
+
+      Holdings:
+      ${portfolio_holdings}
+
+      Market Conditions:
+      ${market_conditions}
+
+      Risk Metrics:
+      ${risk_metrics}
+
+      Provide:
+      1. Overall Risk Level (Low/Medium/High)
+      2. Top 3 Risk Factors
+      3. Concentration Risk Analysis
+      4. Recommended Hedging Strategies
+      5. Position Sizing Adjustments
+
+      Be specific and quantitative where possible.
+  
+  - name: trade_compliance_check
+    description: Check if trade violates any risk rules
+    version: "1.0"
+    model: gpt-3.5-turbo
+    temperature: 0.2
+    max_tokens: 300
+    variables:
+      - symbol
+      - side
+      - quantity
+      - portfolio_state
+      - risk_rules
+    template: |
+      Check if this trade complies with risk management rules:
+
+      Trade: ${side} ${quantity} shares of ${symbol}
+
+      Current Portfolio State:
+      ${portfolio_state}
+
+      Risk Rules:
+      ${risk_rules}
+
+      Respond with JSON:
+      {
+        "compliant": true/false,
+        "violations": ["<list of rule violations>"],
+        "warnings": ["<list of warnings>"],
+        "recommendation": "<APPROVE/REJECT/ADJUST>"
+      }
+
+  # =======================
+  # Stock Screening & Watchlist
+  # =======================
+
+  - name: stock_screening
+    description: Analyze screener candidates and recommend top 30 watchlist stocks based on market themes
+    version: "1.0"
+    model: gpt-4
+    temperature: 0.4
+    max_tokens: 4000
+    variables:
+      - current_date
+      - candidate_count
+      - candidate_list
+      - market_context
+      - target_count
+    template: |
+      당신은 한국 주식시장 전문 애널리스트입니다.
+      현재 시장의 주도 테마, 섹터 동향, 거시경제 상황을 분석하여
+      단기~스윙(1일~2주) 관점에서 유망한 종목을 추천합니다.
+
+      현재 날짜: ${current_date}
+
+      **기본 스크리닝에서 선별된 후보 종목 (${candidate_count}개):**
+      ${candidate_list}
+
+      **최근 시장 동향:**
+      ${market_context}
+
+      위 후보 종목들을 분석하고, 추가로 현재 시장 주도 테마에 부합하는 종목을 포함하여
+      최종 ${target_count}개의 관심종목을 추천해주세요.
+
+      **분석 기준:**
+      1. 현재 시장의 주도 테마 (AI, 반도체, 바이오, 2차전지, 방산 등)
+      2. 글로벌 매크로 환경 (미국 금리, 환율, 유가 등)
+      3. 한국 시장 특수 상황 (수급, 정책, 이벤트)
+      4. 기술적 분석 관점의 매수 적기 종목
+
+      **응답 형식 (JSON):**
+      {
+        "market_analysis": {
+          "leading_themes": ["테마1", "테마2", "테마3"],
+          "market_sentiment": "bullish/neutral/bearish",
+          "key_factors": ["요인1", "요인2"]
+        },
+        "recommendations": [
+          {
+            "symbol": "005930",
+            "name": "삼성전자",
+            "from_screener": true,
+            "theme": "반도체",
+            "reason": "추천 이유 상세",
+            "risk": "리스크 요인",
+            "priority": "high/medium/low",
+            "target_action": "매수감시/눌림목대기/돌파감시"
+          }
+        ],
+        "excluded_symbols": [
+          {
+            "symbol": "000660",
+            "reason": "제외 이유"
+          }
+        ]
+      }
